@@ -19,7 +19,7 @@ jobs:
       - run: docker build -t androidpincrack:ci .
       - run: docker save androidpincrack:ci -o dist/androidpincrack-docker-image.tar
       - run: sha256sum dist/* > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: distributions
           path: |
