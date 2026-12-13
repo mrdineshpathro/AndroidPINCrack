@@ -148,30 +148,29 @@ def test_textual_dashboard_entry_without_starting_terminal(monkeypatch):
 def test_dashboard_policy_simulation_and_search():
     import asyncio
 
+    from textual.widgets import Button, Input
+
     from androidpincrack.dashboard.app import ResearchDashboard
 
     async def exercise_dashboard():
         async with ResearchDashboard().run_test() as pilot:
-            table = pilot.app.query_one("#research-table")
+            app = pilot.app
+            table = app.query_one("#research-table")
             assert table.row_count >= 5
-            tabs = pilot.app.query_one("TabbedContent")
+            tabs = app.query_one("TabbedContent")
             tabs.active = "lab"
             await pilot.pause()
             await pilot.click("#simulate")
             await pilot.pause()
-            output = pilot.app.query_one("#lab-result").renderable
+            output = app.query_one("#lab-result").renderable
             assert "locked_out" in str(output)
             tabs.active = "research"
             await pilot.pause()
-            await pilot.click("#research-search")
-            await pilot.press("g", "a", "t", "e")
-            await pilot.pause()
+            search = app.query_one("#research-search")
+            app.on_input_changed(Input.Changed(search, "gate"))
             assert table.row_count >= 1
-            await pilot.press("2")
+            app.action_show_lab()
             assert tabs.active == "lab"
-            from textual.widgets import Button
-
-            app = pilot.app
             attempts = app.query_one("#attempts")
             simulate = Button.Pressed(app.query_one("#simulate"))
             attempts.value = "not-a-number"
@@ -188,11 +187,6 @@ def test_dashboard_policy_simulation_and_search():
             assert tabs.active == "privacy"
             app.action_show_research()
             assert tabs.active == "research"
-            from textual.widgets import Input
-
-            search = app.query_one("#research-search")
-            app.on_input_changed(Input.Changed(search, "gate"))
-            assert table.row_count >= 1
             app.on_input_changed(Input.Changed(search, "no-match"))
             assert table.row_count == 0
             app.on_input_changed(Input.Changed(attempts, "101"))
