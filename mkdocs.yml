@@ -1,0 +1,18 @@
+site_name: AndroidPINCrack
+site_description: Offline Android authentication research and synthetic security education
+site_url: https://mrdineshpathro.github.io/AndroidPINCrack/
+repo_url: https://github.com/mrdineshpathro/AndroidPINCrack
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: cyan
+nav:
+  - Home: index.md
+  - Android authentication: android-authentication.md
+  - Synthetic laboratory: laboratory.md
+  - Threat model: threat-model.md
+  - Migration: migration.md
+  - Security policy: security-policy.md
+  - Contributing: contributing.md
