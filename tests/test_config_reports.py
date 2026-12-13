@@ -28,6 +28,7 @@ def test_reports_have_scope_and_no_plaintext():
     report = render_json({"scope": "synthetic", "token": "should-not-be-reported"})
     data = json.loads(report)
     assert data["scope"] == "Synthetic educational assessment only"
+    assert data["schema_version"] == "1.0"
     assert data["results"]["token"] == "[REDACTED]"
     assert "should-not-be-reported" not in report
     assert "disclaimer" in report
