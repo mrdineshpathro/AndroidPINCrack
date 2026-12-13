@@ -1,13 +1,32 @@
-# Android authentication architecture (educational overview)
+# Android authentication architecture
 
-This document distinguishes broad public platform concepts from assumptions. Android and OEM internals evolve; a label does not guarantee availability or behavior on any particular product.
+**Reviewed: 2026-12-13.** This is a conceptual research index, not a forensic procedure, compatibility matrix, or guarantee for a specific device. Android release, OEM, model, secure hardware, provisioning, enrollment, and policy all affect behavior.
 
-- **Legacy approaches:** Older Android versions and vendor variants used materially different credential verification and encryption flows. The old repository's generic hashing labels were not an accurate universal model.
-- **Gatekeeper:** A trusted component used to verify enrolled credentials and mediate throttling in supported configurations. Exact integration and secure hardware placement are device-dependent.
-- **Weaver:** A secure key/value-style service intended to protect secret-dependent key release while limiting attempts in supported configurations. Presence and integration are not universal.
-- **Android Keystore:** APIs for app cryptographic keys and operations; hardware-backed protection may be available. It is not an interface to retrieve lock credentials.
-- **TEE and StrongBox:** Isolated execution/key protection options with distinct implementation and availability constraints. Hardware backing does not imply identical security properties across devices.
-- **FBE versus FDE:** File-based encryption supports different storage classes/users and has replaced full-disk encryption on newer devices. Unlock dependencies and migration behavior are release/vendor specific.
-- **Secure storage and rate limits:** Platforms combine credential verification, throttling, key management, verified boot, policy and encryption. This project models only a simplified classroom policy counter.
+## Concepts and evidence boundaries
 
-No device probing, extraction, bypass, or compatibility detection is provided. Primary reference starting points are the Android Open Source Project documentation for [Gatekeeper](https://source.android.com/docs/security/features/authentication/gatekeeper), [Weaver](https://source.android.com/docs/security/features/authentication/weaver), [file-based encryption](https://source.android.com/docs/security/features/encryption/file-based), and [Keystore](https://source.android.com/docs/security/features/keystore). These pages describe platform components, not a guarantee about any particular OEM device. This overview is not a device-specific compatibility claim.
+| Concept | High-level documented purpose | Important boundary |
+|---|---|---|
+| Gatekeeper | Trusted verification of enrolled credentials and throttling in supported configurations. | Integration and secure placement vary; this project does not parse handles or credential data. |
+| Weaver | Secure secret-dependent key release with hardware-enforced attempt limits where supported. | Availability and integration are device-specific; the simulator is not Weaver. |
+| Android Keystore | App-facing key generation and cryptographic operations; keys may be hardware-backed. | Not a lock-screen password database or universal credential-verification API. |
+| TEE / StrongBox | Isolated execution and key-protection options. | Different components and devices provide different assurances; availability is not universal. |
+| File-based encryption (FBE) | Separates storage classes and supports per-user/device-encrypted data. | Unlock dependencies and behavior vary by Android release and vendor. |
+| Full-disk encryption (FDE) | Legacy whole-volume encryption model on older devices. | Do not assume old FDE flows describe a modern device. |
+| Samsung / Knox | Vendor devices integrate Android platform features with vendor security components. | Firmware/model generations differ; no single generic Samsung authentication algorithm is asserted here. |
+| Authentication rate limits | Platform components may coordinate throttling and secure key release. | This project's policy counter is a teaching abstraction, not a measured device limit. |
+
+## Historical versus modern framing
+
+Older Android versions and vendor builds used software-mediated verification and encryption paths that changed over time. Contemporary Android deployments use multiple layers—including credential verification, key management, encryption, verified boot, and supported hardware-backed services—but exact availability depends on the device. A historical routine or one vendor implementation must not be generalized to all Android phones.
+
+## Primary references
+
+These links are starting points for platform documentation. They are not evidence that a particular product implements every feature:
+
+- [AOSP: Gatekeeper](https://source.android.com/docs/security/features/authentication/gatekeeper)
+- [AOSP: Weaver](https://source.android.com/docs/security/features/authentication/weaver)
+- [AOSP: File-based encryption](https://source.android.com/docs/security/features/encryption/file-based)
+- [AOSP: Android Keystore](https://source.android.com/docs/security/features/keystore)
+- [Android Developers: Keystore system](https://developer.android.com/privacy-and-security/keystore)
+
+The Samsung section is intentionally limited to a vendor-variation overview; consult current Samsung Knox and model-specific official documentation for vendor claims. No device probing, protected-data extraction, bypass, or compatibility detection is implemented.

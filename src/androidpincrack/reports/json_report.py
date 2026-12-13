@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from androidpincrack import __version__
 from androidpincrack.constants import DISCLAIMER
 
+REPORT_SCHEMA_VERSION = "1.0"
 _SENSITIVE_TERMS = (
     "password",
     "passcode",
@@ -42,6 +43,7 @@ def report_data(results: dict[str, object] | None = None) -> dict[str, object]:
         "report_id": str(uuid.uuid4()),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "application_version": __version__,
+        "schema_version": REPORT_SCHEMA_VERSION,
         "scope": "Synthetic educational assessment only",
         "results": _redact(results or {}),
         "findings": [],

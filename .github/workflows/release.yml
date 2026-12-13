@@ -13,7 +13,7 @@ jobs:
           python-version: '3.12'
       - run: pip install build
       - run: python -m build
-      - run: python -m pip install dist/androidpincrack-2.0.0-py3-none-any.whl
+      - run: python -m pip install dist/androidpincrack-*.whl
       - run: pip install cyclonedx-bom
       - run: cyclonedx-py environment --pyproject pyproject.toml --output-format JSON --output-file dist/SBOM.json
       - run: docker build -t androidpincrack:ci .

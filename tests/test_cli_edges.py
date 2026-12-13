@@ -73,4 +73,4 @@ def test_python_module_entry_point():
         capture_output=True,
         text=True,
     )
-    assert result.stdout.strip() == "2.0.0"
+    assert result.stdout.strip() == "2.1.0"

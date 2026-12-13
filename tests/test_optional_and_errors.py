@@ -56,6 +56,13 @@ def test_optional_pdf_missing_dependency(monkeypatch, tmp_path):
         render_pdf("synthetic report", str(tmp_path / "report.pdf"))
 
 
+def test_real_pdf_output_when_extra_installed(tmp_path):
+    pytest.importorskip("reportlab")
+    target = tmp_path / "generated.pdf"
+    render_pdf("Synthetic classroom report", str(target))
+    assert target.read_bytes().startswith(b"%PDF-")
+
+
 def test_optional_pdf_adapter_with_fake_backend(monkeypatch, tmp_path):
     calls = []
     reportlab = types.ModuleType("reportlab")
@@ -132,13 +139,66 @@ def test_textual_dashboard_entry_without_starting_terminal(monkeypatch):
     from androidpincrack.dashboard.app import run_dashboard
 
     instances = []
-
-    def compose_on_run(self):
-        instances.extend(self.compose())
-
-    monkeypatch.setattr(App, "run", compose_on_run)
+    monkeypatch.setattr(App, "run", lambda self: instances.append(type(self)))
     run_dashboard()
-    assert len(instances) == 3
+    assert len(instances) == 1
+    assert instances[0].__name__ == "ResearchDashboard"
+
+
+def test_dashboard_policy_simulation_and_search():
+    import asyncio
+
+    from androidpincrack.dashboard.app import ResearchDashboard
+
+    async def exercise_dashboard():
+        async with ResearchDashboard().run_test() as pilot:
+            table = pilot.app.query_one("#research-table")
+            assert table.row_count >= 5
+            tabs = pilot.app.query_one("TabbedContent")
+            tabs.active = "lab"
+            await pilot.pause()
+            await pilot.click("#simulate")
+            await pilot.pause()
+            output = pilot.app.query_one("#lab-result").renderable
+            assert "locked_out" in str(output)
+            tabs.active = "research"
+            await pilot.pause()
+            await pilot.click("#research-search")
+            await pilot.press("g", "a", "t", "e")
+            await pilot.pause()
+            assert table.row_count >= 1
+            await pilot.press("2")
+            assert tabs.active == "lab"
+            from textual.widgets import Button
+
+            app = pilot.app
+            attempts = app.query_one("#attempts")
+            simulate = Button.Pressed(app.query_one("#simulate"))
+            attempts.value = "not-a-number"
+            app.on_button_pressed(simulate)
+            assert "whole number" in str(app.query_one("#lab-result").renderable)
+            attempts.value = "101"
+            app.on_button_pressed(simulate)
+            assert "between 0 and 100" in str(app.query_one("#lab-result").renderable)
+            app.on_button_pressed(Button.Pressed(app.query_one("#reset-lab")))
+            assert "reset" in str(app.query_one("#lab-result").renderable)
+            app.action_reset_lab()
+            await pilot.pause()
+            app.action_show_privacy()
+            assert tabs.active == "privacy"
+            app.action_show_research()
+            assert tabs.active == "research"
+            from textual.widgets import Input
+
+            search = app.query_one("#research-search")
+            app.on_input_changed(Input.Changed(search, "gate"))
+            assert table.row_count >= 1
+            app.on_input_changed(Input.Changed(search, "no-match"))
+            assert table.row_count == 0
+            app.on_input_changed(Input.Changed(attempts, "101"))
+            assert table.row_count == 0
+
+    asyncio.run(exercise_dashboard())
 
 
 def test_tui_flags_and_research_constants():

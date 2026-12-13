@@ -13,6 +13,7 @@ nav:
   - Android authentication: android-authentication.md
   - Synthetic laboratory: laboratory.md
   - Threat model: threat-model.md
+  - Reporting: reporting.md
   - Migration: migration.md
   - Security policy: security-policy.md
   - Contributing: contributing.md

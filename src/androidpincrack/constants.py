@@ -3,7 +3,7 @@
 from pathlib import Path
 
 APP_NAME = "AndroidPINCrack"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 AUTHOR = "Dinesh Pathro"
 MIN_PIN_LENGTH = 4
 MAX_PIN_LENGTH = 16
