@@ -127,10 +127,6 @@ bandit -r src/androidpincrack
 pip-audit --skip-editable
 ```
 
-## 🖼️ Screenshots
-
-No product screenshots are published yet. The dashboard is intentionally described as a starter interface rather than a finished analytics application; contributions to usability and accessibility are welcome.
-
 ## 🤝 Contributing
 
 Documentation, accessibility, packaging, and synthetic-only lab improvements are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and never include real credentials, device dumps, or personal information in an issue or test fixture.
